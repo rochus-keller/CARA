@@ -1,0 +1,58 @@
+# CARA BUSY build
+
+submod qt - = ../LeanQt (HAVE_ITEMVIEWS, HAVE_XMLSTREAM, HAVE_RE, HAVE_ZLIB, HAVE_PROCESS)
+submod naf = ../naf
+
+let app_config : Config {
+    .include_dirs += [ ../naf/Qt3Compat ../naf ]
+    .include_dirs += relpath()
+}
+
+let run_moc : Moc {
+    .defines += "NAF_NO_PRINTSUPPORT"
+    .sources = [
+        ./SingleAlignmentView.h ./AidaCentralAgent.h ./MessageView.h
+        ./ScriptView.h ./SystemScope2.h ./TestScope.h
+        ./Dlg.h ./ProposeSpinDlg.h ./FourDScope2.h
+        ./StripListGadget2.h ./ScriptEditor3.h ./FourDScope3.h
+        ./PolyScope3.h
+    ]
+}
+
+let run_rcc : Rcc {
+    .sources = [ ./Cara2.qrc ]
+}
+
+let cara ! : Executable {
+    .name = "CARA"
+    .deps = [ qt.libqt naf.sources run_moc run_rcc ]
+    .configs = [ app_config qt.qt_client_config ]
+    .defines += "NAF_NO_PRINTSUPPORT"
+    .sources = [
+        ./PeakListGadget.cpp ./Icons.cpp ./SingleAlignmentView.cpp
+        ../naf/LuaSpec2/LuaRepository.cpp
+        ./StripListGadget.cpp ./AidaApplication.cpp ./mainAida.cpp
+        ./StripListGadget2.cpp
+        ./AidaCentral.cpp ./AidaCentralAgent.cpp ./LabelingSchemeView.cpp
+        ./LuaCaraExplorer.cpp ./MessageView.cpp ./ObjectDefView.cpp
+        ./PeakListListView.cpp ./ResidueTypeView.cpp ./SampleView.cpp
+        ./ScriptView.cpp ./SequenceView.cpp ./SpectrumListView.cpp
+        ./SpectrumTypeView.cpp ./SpinLinkListView.cpp ./SpinSystemView.cpp
+        ./SystemTypeView.cpp ./HomoScope2.cpp ./MonoScope.cpp
+        ./MonoScopeAgent.cpp ./Phaser.cpp ./PhaserAgent.cpp
+        ./PolyScope2.cpp ./PolyScopeAgent2.cpp ./ReportViewer.cpp
+        ./SitarViewer.cpp ./SliceScope.cpp ./SliceScopeAgent.cpp
+        ./StripScope2.cpp ./StripScope2D.cpp ./StripScopeAgent2.cpp
+        ./StripScopeAgent2D.cpp ./SynchroScope2.cpp ./SystemScope2.cpp
+        ./SystemScopeAgent2.cpp ./TestScope.cpp ./Dlg.cpp
+        ./ProposeSpinDlg.cpp ./FourDScopeAgent.cpp ./FourDScope.cpp
+        ./FourDScope2.cpp ./ScriptEditor3.cpp ./FourDScope3.cpp
+        ./PolyScope3.cpp
+    ]
+    if target_os == `win32 {
+        .deps += [ qt.libqtwinmain ]
+        if target_toolchain == `gcc {
+            .ldflags += [ "-mwindows" "-static" "-static-libgcc" "-static-libstdc++" ]
+        }
+    }
+}

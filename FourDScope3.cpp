@@ -45,7 +45,7 @@ using namespace Root;
 #include <Spec/SpectrumType.h>
 #include <Spec/Repository.h>
 #include <Spec/SpecRotator.h>
-#include <Spec/SpinPointSpace.h>
+#include <Spec/SpinPointSpace2.h>
 #include <Spec/PeakListPeer.h>
 
 // SpecView
@@ -140,11 +140,11 @@ FourDScope3::FourDScope3(Root::Agent * supervisor, Spectrum* spec, Project* pro 
     d_cubeMdl = new CubeMdl();
     d_cubeMdl->addObserver( this );
 
-    d_src2D = new SpinPointSpace( pro->getSpins(),
+    d_src2D = new SpinPointSpace2( pro->getSpins(),
                                  pro->getRepository()->getTypes(), false,
                                  true, true, false );
     d_rot2D = new SpecRotatedSpace( d_src2D );
-    d_src4D = new SpinPointSpace( pro->getSpins(), pro->getRepository()->getTypes(), false,
+    d_src4D = new SpinPointSpace2( pro->getSpins(), pro->getRepository()->getTypes(), false,
                                  true, true, false );
     d_rot4D = new SpecRotatedSpace( d_src4D );
     d_range4D = new RangeFilterSpaceND( d_rot4D, d_pointMdl, DimVector( DimX, DimY ), true );
@@ -286,7 +286,7 @@ void FourDScope3::createPopup()
     d_popOrtho->addCommand( "Pick Labels...", this, SLOT( handlePickLabel4D() ) );
     d_popOrtho->addCommand( "Extend Horizontally...", this, SLOT( handlePickHori4D() ) );
     d_popOrtho->addCommand( "Extend Vertically...", this, SLOT( handlePickVerti4D() ) );
-    d_popOrtho->addCommand( "&Propose Spins...", this, SLOT( handleProposeSpin4D() ) );
+    d_popOrtho->addCommand( "&Propose Spins...", this, SLOT( handleProposePeak4D() ) );
     d_popOrtho->addCommand( "&Move Spins", this, SLOT( handleMoveSpin4D() ) );
     d_popOrtho->addCommand( "&Move Spin Aliasses", this, SLOT( handleMoveSpinAlias4D() ) );
     d_popOrtho->addCommand( "Label Spins...", this, SLOT( handleLabelSpin4D() ) );
@@ -403,7 +403,7 @@ void FourDScope3::buildCommands()
     d_cl->addCommand( this, SLOT( handleDeleteLinks() ), "DL", "Delete Spin Links", true );
 
     d_cl->addCommand( this, SLOT( handlePickSpin4D() ), "PO", "Ortho Pick Peak", true );
-    d_cl->addCommand( this, SLOT( handleProposeSpin4D() ), "RI", "Ortho Propose Spins", true );
+    d_cl->addCommand( this, SLOT( handleProposePeak4D() ), "RI", "Ortho Propose Spins", true );
     d_cl->addCommand( this, SLOT( handleMoveSpin4D() ), "MO", "Ortho Move Peak", true );
     d_cl->addCommand( this, SLOT( handleMoveSpinAlias4D() ), "OA", "Ortho Move Peak Alias", true );
     d_cl->addCommand( this, SLOT( handlePickHori4D() ), "ZEH", "Ortho Extend Horizontally", true );
@@ -1433,7 +1433,7 @@ void FourDScope3::handleHidePeak()
     if( d_plane->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_plane->getPointView()->getSel().begin();
-    SpinLink* link = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* link = d_plane->getPointView()->getLink(tuple);
     ENABLED_IF( link );
     Root::Ref<HideSpinLinkCmd> cmd = new HideSpinLinkCmd( d_pro->getSpins(), link, getSpec2() );
     cmd->handle( getAgent() );
@@ -1769,7 +1769,7 @@ void FourDScope3::handleProposeHori()
         tuple = *d_plane->getPointView()->getSel().begin();
 
     Spin* ref = tuple[ DimY ];
-    ENABLED_IF( !d_show4DPlane && ref->getSystem() && getSpec2()->hasNoesy() );
+    ENABLED_IF( !d_show4DPlane && ref->getSystem() && getSpec2()->isNoesy(DimY, DimX) );
 
     ProposeSpinDlg dlg( this, d_pro, getSpec2()->getColor( DimX ), d_pointMdl->getPos( DimX ),
                         getSpec2(), "Select Horizontal Partner" );
@@ -1799,7 +1799,7 @@ void FourDScope3::handleProposeVerti()
         tuple = *d_plane->getPointView()->getSel().begin();
 
     Spin* ref = tuple[ DimX ];
-    ENABLED_IF( !d_show4DPlane && ref->getSystem() && getSpec2()->hasNoesy()  );
+    ENABLED_IF( !d_show4DPlane && ref->getSystem() && getSpec2()->isNoesy(DimX, DimY) );
 
     ProposeSpinDlg dlg( this, d_pro, getSpec2()->getColor( DimY ), d_pointMdl->getPos( DimY ),
         getSpec2(), "Select Vertical Partner" );
@@ -2163,48 +2163,56 @@ void FourDScope3::handleStripCalibrate()
     QApplication::restoreOverrideCursor();
 }
 
-void FourDScope3::handleProposeSpin4D()
+void FourDScope3::handleProposePeak4D()
 {
-    ENABLED_IF( !d_spec4D.isNull() && !d_cur.isZero() && d_spec4D->hasNoesy() );
+    Dimension pre = DimUndefined;
+    Dimension noesy = DimUndefined;
+    const bool valid = d_spec4D && d_spec4D->getNoesyDimensions(pre, noesy);
+    ENABLED_IF( valid && !d_cur.isZero() && (pre <= DimY) != (noesy <= DimY) );
 
-    Root::Ref<Root::MakroCommand> cmd = new Root::MakroCommand( "Propose Spins" );
-    Dlg::SpinTuple res;
-
-    Dlg::SpinRanking l3 = d_pro->getMatcher()->findMatchingSpins(
-                d_pro->getSpins(), d_spec4D->getColor( DimZ ), d_pointMdl->getPos( DimZ ), d_spec4D );
-    Dlg::SpinRanking l4 = d_pro->getMatcher()->findMatchingSpins(
-                d_pro->getSpins(), d_spec4D->getColor( DimW ), d_pointMdl->getPos( DimW ), d_spec4D );
-    res = Dlg::selectSpinPair( this, l4, l3, "Select Matching Spins" );
-    if( res.empty() )
-        return;
-    const Dimension DW = DimX;
-    const Dimension DZ = DimY;
-
-    if( d_spec4D->isNoesy( DimX, DimZ ) && d_cur[ DimX ]->findLink( res[DZ] ) == 0 )
-        cmd->add( new LinkSpinCmd( d_pro->getSpins(), d_cur[ DimX ], res[DZ] ) );
-
-    if( d_spec4D->isNoesy( DimY, DimZ ) && d_cur[ DimY ]->findLink( res[DZ] ) == 0 )
-        cmd->add( new LinkSpinCmd( d_pro->getSpins(), d_cur[ DimY ], res[DZ] ) );
-
-    if( d_spec4D->isNoesy( DimX, DimW ) && d_cur[ DimX ]->findLink( res[DW] ) == 0 )
-        cmd->add( new LinkSpinCmd( d_pro->getSpins(), d_cur[ DimX ], res[DW] ) );
-
-    if( d_spec4D->isNoesy( DimY, DimW ) && d_cur[ DimY ]->findLink( res[DW] ) == 0 )
-        cmd->add( new LinkSpinCmd( d_pro->getSpins(), d_cur[ DimY ], res[DW] ) );
-
-    if( d_spec4D->isNoesy( DimZ, DimW ) && res[DZ]->findLink( res[DW] ) == 0 )
-        cmd->add( new LinkSpinCmd( d_pro->getSpins(), res[DZ], res[DW] ) );
-
-    if( cmd->empty() )
+    SpinBase* base = d_pro->getSpins();
+    SpinMatcher* matcher = d_pro->getMatcher();
+    const SpinMatcher::Result horizontal = matcher->findMatchingSpins(
+                base, d_spec4D->getColor(DimW), d_pointMdl->getPos(DimW), d_spec4D);
+    const SpinMatcher::Result vertical = matcher->findMatchingSpins(
+                base, d_spec4D->getColor(DimZ), d_pointMdl->getPos(DimZ), d_spec4D);
+    Dlg::TupleRankingList candidates;
+    for( int x = 0; x < horizontal.size(); x++ )
     {
-        Root::ReportToUser::alert( this, "Propose Spins",
-            "The selected spins are already linked!" );
+        SpinSystem* system = horizontal[x].first->getSystem();
+        if( !system )
+            continue;
+        for( int y = 0; y < vertical.size(); y++ )
+            if( vertical[y].first->getSystem() == system )
+            {
+                Dlg::TupleRanking tuple;
+                tuple[DimX] = horizontal[x];
+                tuple[DimY] = vertical[y];
+                candidates.append(tuple);
+            }
+    }
+    if( candidates.empty() )
+    {
+        Root::ReportToUser::alert(this, "Propose Spins", "No matching spin pair in one spin system.");
         return;
     }
-    if( !d_src4D->showLinks() ) // Fred 2015-01-09 12:39
-        d_src4D->showLinks( true );
+    const Dlg::SpinTuple tuple = Dlg::selectSpinTuple(this, candidates, 2, "Propose Peak");
+    if( tuple.empty() )
+        return;
 
-    cmd->handle( getAgent() );
+    const Dimension main = pre <= DimY ? pre : noesy;
+    const Dimension ortho = pre <= DimY ? noesy : pre;
+    Spin* a = d_cur[main];
+    Spin* b = tuple[ortho == DimW ? DimX : DimY];
+    if( a->findLink(b) )
+    {
+        Root::ReportToUser::alert(this, "Propose Spins", "The selected spins are already linked!");
+        return;
+    }
+    Root::Ref<LinkSpinCmd> cmd = new LinkSpinCmd(base, a, b);
+    cmd->handle(getAgent());
+    if( !d_src4D->showLinks() )
+        d_src4D->showLinks(true);
 }
 
 void FourDScope3::handlePlaneSpinXAttr()
@@ -2230,7 +2238,7 @@ void FourDScope3::handlePlaneLinkAttr()
     if( d_plane->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_plane->getPointView()->getSel().begin();
-    SpinLink* l = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* l = d_plane->getPointView()->getLink(tuple);
     ENABLED_IF( l );
 
     DynValueEditor::edit( this,
@@ -2364,10 +2372,10 @@ void FourDScope3::handleDeleteLinks()
     SpinLink* l;
     for( p = sel.begin(); p != sel.end(); ++p )
     {
-        l = (*p)[ DimX ]->findLink( (*p)[ DimY ] );
+        l = d_plane->getPointView()->getLink(*p);
         if( l && test.count( l ) == 0 )
         {
-            cmd->add( new UnlinkSpinCmd( base, (*p)[ DimX ], (*p)[ DimY ] ) );
+            cmd->add( new UnlinkSpinCmd( base, base->getSpin(l->getLhs()), base->getSpin(l->getRhs()) ) );
             test.insert( l );
         }
     }
@@ -2505,14 +2513,15 @@ void FourDScope3::handleDeleteLinks4D()
     SpinPointView::Selection sel = d_ortho->getPointView()->getSel();
     SpinPointView::Selection::const_iterator p;
     Root::Ref<Root::MakroCommand> cmd = new Root::MakroCommand( "Delete Links" );
+    SpinBase* base = d_pro->getSpins();
     SpinLink* l;
     std::set<SpinLink*> test;
     for( p = sel.begin(); p != sel.end(); ++p )
     {
-        l = (*p)[ DimX ]->findLink( (*p)[ DimY ] );
+        l = d_ortho->getPointView()->getLink(*p);
         if( l && test.count( l ) == 0 )
         {
-            cmd->add( new UnlinkSpinCmd( d_pro->getSpins(), (*p)[ DimX ], (*p)[ DimY ] ) );
+            cmd->add( new UnlinkSpinCmd( base, base->getSpin(l->getLhs()), base->getSpin(l->getRhs()) ) );
             test.insert( l );
         }
     }
@@ -2538,7 +2547,7 @@ void FourDScope3::handleHidePeak4D()
     if( d_ortho->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_ortho->getPointView()->getSel().begin();
-    SpinLink* link = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* link = d_ortho->getPointView()->getLink(tuple);
     ENABLED_IF( link );
     Root::Ref<HideSpinLinkCmd> cmd = new HideSpinLinkCmd( d_pro->getSpins(), link, d_spec4D );
     cmd->handle( getAgent() );
@@ -2584,7 +2593,7 @@ void FourDScope3::handleOrthoLinkAttr()
     if( d_ortho->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_ortho->getPointView()->getSel().begin();
-    SpinLink* l = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* l = d_ortho->getPointView()->getLink(tuple);
     ENABLED_IF( l );
 
     DynValueEditor::edit( this,
@@ -2634,7 +2643,7 @@ void FourDScope3::handleSetLinkParams()
     if( d_plane->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_plane->getPointView()->getSel().begin();
-    SpinLink* l = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* l = d_plane->getPointView()->getLink(tuple);
     ENABLED_IF( l );
     const SpinLink::Alias& al = l->getAlias( getSpec2() );
     Dlg::LinkParams2 par;
@@ -2651,7 +2660,7 @@ void FourDScope3::handleSetLinkParams4D()
     if( d_spec4D.isNull() || d_ortho->getPointView()->getSel().size() != 1 )
         return;
     SpinPoint tuple = *d_ortho->getPointView()->getSel().begin();
-    SpinLink* l = tuple[ DimX ]->findLink( tuple[ DimY ] );
+    SpinLink* l = d_ortho->getPointView()->getLink(tuple);
     ENABLED_IF( l );
     const SpinLink::Alias& al = l->getAlias( d_spec4D );
     Dlg::LinkParams2 par;
@@ -3150,7 +3159,7 @@ void FourDScope3::buildMenus()
     Gui2::AutoMenu* menuStrip = new Gui2::AutoMenu( tr("&Ortho Spins"), this );
     menuStrip->addCommand( tr("&Pick Spins"),this,SLOT(handlePickSpin4D()) );
     menuStrip->addCommand( tr("Pick Labels..."),this,SLOT(handlePickLabel4D()) );
-    menuStrip->addCommand( tr("Propose &Spins..."),this,SLOT(handleProposeSpin4D()) );
+    menuStrip->addCommand( tr("Propose &Spins..."),this,SLOT(handleProposePeak4D()) );
     menuStrip->addCommand( tr("&Move Spins"),this,SLOT(handleMoveSpin4D()) );
     menuStrip->addCommand( tr("&Move Spin Aliasses"),this,SLOT(handleMoveSpinAlias4D()) );
     menuStrip->addCommand( tr("&Label Spins..."),this,SLOT(handleLabelSpin4D()) );
@@ -3236,7 +3245,7 @@ void FourDScope3::buildViews()
         d_sysList->setSpec( d_spec2D );
 }
 
-Root::Ref<PointSet> FourDScope3::createStripPeaks()
+Root::Ref<PointSet> FourDScope3::createOrthoPeaks()
 {
     Spectrum* spec = d_spec4D;
 	PpmPoint p( 0, 0, 0, 0 );
@@ -3264,16 +3273,13 @@ Root::Ref<PointSet> FourDScope3::createStripPeaks()
 		id = ps->getNextId();
 		ps->setPoint( id, p );
 		ps->setAssig( id, a );
-		if( link = e.d_point[ DimX ]->findLink( e.d_point[ DimY ] ) )
-			ps->setCode( id, link->getAlias( spec ).d_code );
-		else if( link = e.d_point[ DimX ]->findLink( e.d_point[ DimZ ] ) )
-			ps->setCode( id, link->getAlias( spec ).d_code );
-        else if( link = e.d_point[ DimX ]->findLink( e.d_point[ DimW ] ) )
-			ps->setCode( id, link->getAlias( spec ).d_code );
-        else if( link = e.d_point[ DimZ ]->findLink( e.d_point[ DimW ] ) )
-			ps->setCode( id, link->getAlias( spec ).d_code );
+        link = e.getSpinLink();
+        if( link )
+            ps->setCode(id, link->getAlias(spec).d_code);
 
-        ps->setComment( id, SpinPointView3::formatLabel( e.d_point, l, DimZ ) );
+        SpinSpace::Element ortho;
+        ortho.assign(e, Rotation(DimW, DimZ, DimX, DimY));
+        ps->setComment(id, SpinPointView3::formatLabel(ortho.d_point, l, DimY));
 	}
 	return ps;
 }
@@ -3532,7 +3538,7 @@ void FourDScope3::handleExportOrthoPeaks()
 	Root::AppAgent::setCurrentDir( info.absolutePath().toLatin1().constData() );
 	try
 	{
-		Root::Ref<PointSet> ps = createStripPeaks();
+        Root::Ref<PointSet> ps = createOrthoPeaks();
 		if( ps.isNull() )
 			throw Root::Exception( "Cannot create Peaklist" );
 		ps->saveToFile( fileName.toLatin1().data() );
@@ -3556,7 +3562,7 @@ void FourDScope3::handleOrthoToMonoScope()
 
 	try
 	{
-		Root::Ref<PointSet> ps = createStripPeaks();
+        Root::Ref<PointSet> ps = createOrthoPeaks();
 		if( ps.isNull() )
 			throw Root::Exception( "Cannot create Peaklist" );
 		Root::Ref<PeakList> pl = new PeakList( spec );

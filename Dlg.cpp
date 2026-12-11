@@ -1569,6 +1569,83 @@ Dlg::SpinTuple Dlg::selectSpinPair( QWidget* parent, const SpinRanking& lhs,
 		return SpinTuple();
 }
 
+class RankedTupleItem : public Gui::ListViewItem
+{
+public:
+    RankedTupleItem(Gui::ListView* parent, const Dlg::TupleRanking& tuple):
+        Gui::ListViewItem(parent), d_tuple(tuple) {}
+
+    QString text(int column) const
+    {
+        const std::pair<Spin*,float>& rank = d_tuple[column / 4];
+        Spin* spin = rank.first;
+        switch( column % 4 )
+        {
+        case 0: return QString::number(rank.second, 'f', 2);
+        case 1: return QString::number(spin->getShift(), 'f', 3);
+        case 2: return spin->getLabel().isNull() ? QString("? %1").arg(spin->getId()) :
+                       QString::fromLatin1(spin->getLabel().format());
+        case 3: return spin->getSystem() ? QString::fromLatin1(spin->getSystem()->formatLabel()) : QString();
+        }
+        return QString();
+    }
+
+    QString key(int column, bool) const
+    {
+        const std::pair<Spin*,float>& rank = d_tuple[column / 4];
+        if( column % 4 == 0 )
+            return QString("%1").arg(rank.second, 12, 'f', 6, QChar('0'));
+        if( column % 4 == 1 )
+            return QString("%1").arg(rank.first->getShift() + 1000000.0, 15, 'f', 3, QChar('0'));
+        return text(column);
+    }
+
+    Dlg::TupleRanking d_tuple;
+};
+
+Dlg::SpinTuple Dlg::selectSpinTuple(QWidget* parent, const TupleRankingList& tuples,
+                                   Dimension count, const char* title)
+{
+    if( tuples.empty() )
+        return SpinTuple();
+
+    QDialog dlg(parent);
+    dlg.setWindowTitle(title);
+    Q3VBoxLayout* top = new Q3VBoxLayout(&dlg, 10);
+    Gui::ListView* list = new Gui::ListView(&dlg);
+    for( Dimension d = 0; d < count; d++ )
+    {
+        list->addColumn(QString("Fit %1").arg(getDimLetter(d)));
+        list->addColumn(QString("Shift %1").arg(getDimLetter(d)));
+        list->addColumn(QString("Spin %1").arg(getDimLetter(d)));
+        list->addColumn(QString("Sys. %1").arg(getDimLetter(d)));
+    }
+    for( TupleRankingList::const_iterator i = tuples.begin(); i != tuples.end(); ++i )
+        new RankedTupleItem(list, *i);
+    list->setSorting(0, false);
+    list->resizeAllColumnsToContents();
+    top->addWidget(list);
+    QObject::connect(list, SIGNAL(doubleClicked(Gui::ListViewItem*)), &dlg, SLOT(accept()));
+
+    Q3HBoxLayout* buttons = new Q3HBoxLayout();
+    QPushButton* ok = new QPushButton("&OK", &dlg);
+    ok->setDefault(true);
+    QPushButton* cancel = new QPushButton("&Cancel", &dlg);
+    buttons->addWidget(ok);
+    buttons->addWidget(cancel);
+    top->addLayout(buttons);
+    QObject::connect(ok, SIGNAL(clicked()), &dlg, SLOT(accept()));
+    QObject::connect(cancel, SIGNAL(clicked()), &dlg, SLOT(reject()));
+
+    if( dlg.exec() != QDialog::Accepted || !list->selectedItem() )
+        return SpinTuple();
+    const RankedTupleItem* item = static_cast<const RankedTupleItem*>(list->selectedItem());
+    SpinTuple result(count);
+    for( Dimension d = 0; d < count; d++ )
+        result[d] = item->d_tuple[d].first;
+    return result;
+}
+
 Dlg::SpinTuple Dlg::selectSpinTriple( QWidget* parent, const SpinRanking& l1, 
 								 const SpinRanking& l2, const SpinRanking& l3, const char* title )
 {

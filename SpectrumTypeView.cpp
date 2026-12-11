@@ -719,6 +719,19 @@ void SpectrumTypeView::handleEditProc(Root::Action & a)
 		}
 		try
 		{
+            bool noesy = false;
+            for( int i = 0; i < p.size(); i++ )
+            {
+                if( p[i].d_hops != -1 )
+                    continue;
+                if( i == 0 )
+                    throw Root::Exception("The first step of the procedure cannot be a NOESY step!");
+                if( p[i].d_dim == DimUndefined )
+                    throw Root::Exception("Hidden NOESY steps are not supported!");
+                if( noesy )
+                    throw Root::Exception("Only one NOESY step is supported!");
+                noesy = true;
+            }
 			t->checkValid( p );
 			t->setProc( p );
 		}catch( Root::Exception& e )

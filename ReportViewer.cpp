@@ -34,7 +34,9 @@ using namespace Spec;
 #include <qfile.h>
 #include <QFileDialog>
 #include <QHideEvent>
+#ifndef NAF_NO_PRINTSUPPORT
 #include <QPrintDialog>
+#endif
 #include <QSettings>
 
 #include <Root/ActionHandler.h>
@@ -185,7 +187,9 @@ ACTION_SLOTS_BEGIN( ReportViewer )
     { ReportViewer::SetLandscape, &ReportViewer::handleSetLandscape },
     { ReportViewer::PageSize, &ReportViewer::handlePageSize },
     { Root::Action::EditCopy, &ReportViewer::handleEditCopy },
+#ifndef NAF_NO_PRINTSUPPORT
     { Root::Action::FilePrint, &ReportViewer::handleFilePrint },
+#endif
     { ReportViewer::ContourParams, &ReportViewer::handleContourParams },
 ACTION_SLOTS_END( ReportViewer )
 
@@ -983,7 +987,9 @@ void ReportViewer::buildMenues()
 	Gui::Menu::item( menuFile, this, "Save Settings...", SaveSettings, false );
 	Gui::Menu::item( menuFile, this, "Load Settings...", LoadSettings, false );
 	menuFile->insertSeparator();
+#ifndef NAF_NO_PRINTSUPPORT
     Gui::Menu::item( menuFile, this, Root::Action::FilePrint, Qt::CTRL+Qt::Key_P );
+#endif
 	Gui::Menu::item( menuFile, this, "Export PDF...", ExportPdf, false );
 	Gui::Menu::item( menuFile, this, "Export SVG...", ExportSvg, false );
 	menuFile->insertSeparator();
@@ -1185,6 +1191,7 @@ void ReportViewer::handleContourParams(Action & a)
 	}
 }
 
+#ifndef NAF_NO_PRINTSUPPORT
 void ReportViewer::handleFilePrint(Action& a)
 {
 	ACTION_ENABLED_IF( a, true );
@@ -1221,6 +1228,8 @@ void ReportViewer::handleFilePrint(Action& a)
 	d_widget->getViewport()->damageAll();
 }
  
+#endif
+
 void ReportViewer::handleEditCopy(Action &)
 {
 	// TODO
@@ -2057,6 +2066,13 @@ void ReportViewer::handleExportPdf(Action& a)
 
 	Root::Ref<Glyph> tmp = d_focus->getBody();
 	d_focus->setBody( nil );
+#ifdef NAF_NO_PRINTSUPPORT
+    Printer print(fileName, tmp);
+    print.setPageSize(d_sup->d_pageSize);
+    print.setPageOrientation(d_sup->d_landscape ? QPageLayout::Landscape : QPageLayout::Portrait);
+    print.setCreator(QString("%1 %2").arg(AidaApplication::s_appName).arg(AidaApplication::s_release));
+    print.setTitle(QString::fromLatin1(d_titleText));
+#else
 	Printer print( tmp );
     print.setOutputFormat(QPrinter::PdfFormat);
     print.setOutputFileName(fileName);
@@ -2072,6 +2088,7 @@ void ReportViewer::handleExportPdf(Action& a)
 	print.setCreator( str ); // RISK
 	print.setDocName( d_titleText.data() ); // RISK
 	// print.setFontEmbeddingEnabled( true );
+#endif
 
 	print.print();
 

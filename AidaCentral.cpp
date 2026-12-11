@@ -220,7 +220,9 @@ void AidaCentral::buildMenus()
     Gui::Menu::item( menuFile, this, Root::Action::FileSave, Qt::CTRL+Qt::Key_S );
     Gui::Menu::item( menuFile, this, Root::Action::FileSaveAs );
 	menuFile->insertSeparator();
+#ifndef NAF_NO_PRINTSUPPORT
     Gui::Menu::item( menuFile, Root::Action::FilePrint, Qt::CTRL+Qt::Key_P );
+#endif
     Gui::Menu::item( menuFile, Root::Action::FileExportPdf );
  	menuFile->insertSeparator();
     Gui::Menu::item( menuFile, this, Root::Action::FileQuit, Qt::CTRL+Qt::Key_Q );
@@ -287,7 +289,7 @@ void AidaCentral::buildMenus()
 	Gui::Menu::item( menuTools, this, "Project Spectrum...", DoThis::Flatten, false );
 	Gui::Menu::item( menuTools, this, "Convert to CARA Spectrum...", DoThis::Convert, false );
 	Gui::Menu::item( menuTools, this, "Convert to EASY Spectrum...", DoThis::Convert2, false );
-	Gui::Menu::item( menuTools, this, "Lua Terminal2...", DoThis::LuaBox, false, Qt::CTRL+Qt::Key_L );
+    Gui::Menu::item(menuTools, this, "Lua Terminal...", DoThis::LuaBox, false, Qt::CTRL+Qt::Key_L);
 	menuBar()->insertItem( "&Tools", menuTools );
 
 	Gui::Menu* menuSetup = new Gui::Menu( menuBar() );
@@ -694,8 +696,7 @@ void AidaCentral::handleHelpAbout( Action& a )
 		"Roland Riek, Beat Meier, Ansgar Siemer, Kurt Wüthrich, Thorsten Lührs, Jocélyne Fiaux, "
 		"Sebastian Hiller, Alvar Gossert, Daniel Perez, Francesco Fiorito, Rudolf Baumann<br>"
 		"NEWMAT (c) 1991-2002 by R. B. Davies<br>"
-		"Qt GUI Toolkit 4.3 (c) 1995-2009 Trolltech AS<br>"
-		"Expat XML Parser (c) 1998-2006 by Clark Cooper and others<br>"
+		"Qt5 (c) 2005 Trolltech AS, 2008 Nokia, 2016 The Qt Company<br>"
 		"Lua 5.1 by R. Ierusalimschy, L. H. de Figueiredo & W. Celes "
 		"(c) 1994-2006 Tecgraf, PUC-Rio<p>"
 

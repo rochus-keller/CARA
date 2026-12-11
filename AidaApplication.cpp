@@ -39,8 +39,8 @@ using namespace Lua;
 #define PROMPT		"CARA> "
 #define PROMPT2		"CARA>> "
 
-const char* AidaApplication::s_release = "1.9.1.9";
-const char* AidaApplication::s_relDate = "2026-10-19";
+const char* AidaApplication::s_release = "2.0.0a2";
+const char* AidaApplication::s_relDate = "2026-12-10";
 const char* AidaApplication::s_copyRightYear = "2026";
 const char* AidaApplication::s_appName = "CARA";
 const char* AidaApplication::s_help = 

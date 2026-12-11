@@ -2,7 +2,7 @@ TARGET = CARA
 TEMPLATE = app
 QT += widgets printsupport
 
-INCLUDEPATH += ../NAF ../NAF/Qt3Compat ./..
+INCLUDEPATH += ../NAF ../NAF/Qt3Compat
 
 win32 {
     RC_FILE = Cara2.rc
@@ -109,21 +109,8 @@ HEADERS += ../NAF/Qt3Compat/Qt3Compat.h \
 	../NAF/Lexi/Units.h \
 	../NAF/Lexi/Viewport.h \
 	../NAF/Qt/qttableview.h \
-	../Expat/ascii.h \
-	../Expat/asciitab.h \
 	../NAF/Xml/DomDocument.h \
-	../Expat/expat.h \
-	../Expat/expat_config.h \
-	../Expat/expat_external.h \
-	../Expat/iasciitab.h \
-	../Expat/internal.h \
-	../Expat/latin1tab.h \
-	../Expat/nametab.h \
-	../Expat/utf8tab.h \
 	../NAF/Xml/XmlHandler.h \
-	../Expat/xmlrole.h \
-	../Expat/xmltok.h \
-	../Expat/xmltok_impl.h \
 	../NAF/Script/Engine.h \
 	../NAF/Script/Util.h \
 	../NAF/LuaQt3/LuaBox2.h \
@@ -279,41 +266,41 @@ HEADERS += ../NAF/Qt3Compat/Qt3Compat.h \
     ./ProposeSpinDlg.h \
 	../NAF/SpecView/RotateDlg.h \
 	../NAF/SpecView/SpecBatchList.h \
-    ../Lua/lapi.h \
-    ../Lua/lauxlib.h \
-    ../Lua/lcode.h \
-    ../Lua/ldebug.h \
-    ../Lua/ldo.h \
-    ../Lua/lfunc.h \
-    ../Lua/lgc.h \
-    ../Lua/llex.h \
-    ../Lua/llimits.h \
-    ../Lua/lmem.h \
-    ../Lua/lobject.h \
-    ../Lua/lopcodes.h \
-    ../Lua/lparser.h \
-    ../Lua/lstate.h \
-    ../Lua/lstring.h \
-    ../Lua/ltable.h \
-    ../Lua/ltm.h \
-    ../Lua/lua.h \
-    ../Lua/luaconf.h \
-    ../Lua/lualib.h \
-    ../Lua/lundump.h \
-    ../Lua/lvm.h \
-    ../Lua/lzio.h \
-	../Newmat/Base.h \
-	../Newmat/controlw.h \
-	../Newmat/include.h \
-	../Newmat/myexcept.h \
-	../Newmat/newmat.h \
-	../Newmat/newmatap.h \
-	../Newmat/newmatio.h \
-	../Newmat/newmatnl.h \
-	../Newmat/newmatrc.h \
-	../Newmat/newmatrm.h \
-	../Newmat/precisio.h \
-	../Newmat/solution.h \
+    ../NAF/Lua/lapi.h \
+    ../NAF/Lua/lauxlib.h \
+    ../NAF/Lua/lcode.h \
+    ../NAF/Lua/ldebug.h \
+    ../NAF/Lua/ldo.h \
+    ../NAF/Lua/lfunc.h \
+    ../NAF/Lua/lgc.h \
+    ../NAF/Lua/llex.h \
+    ../NAF/Lua/llimits.h \
+    ../NAF/Lua/lmem.h \
+    ../NAF/Lua/lobject.h \
+    ../NAF/Lua/lopcodes.h \
+    ../NAF/Lua/lparser.h \
+    ../NAF/Lua/lstate.h \
+    ../NAF/Lua/lstring.h \
+    ../NAF/Lua/ltable.h \
+    ../NAF/Lua/ltm.h \
+    ../NAF/Lua/lua.h \
+    ../NAF/Lua/luaconf.h \
+    ../NAF/Lua/lualib.h \
+    ../NAF/Lua/lundump.h \
+    ../NAF/Lua/lvm.h \
+    ../NAF/Lua/lzio.h \
+	../NAF/Newmat/Base.h \
+	../NAF/Newmat/controlw.h \
+	../NAF/Newmat/include.h \
+	../NAF/Newmat/myexcept.h \
+	../NAF/Newmat/newmat.h \
+	../NAF/Newmat/newmatap.h \
+	../NAF/Newmat/newmatio.h \
+	../NAF/Newmat/newmatnl.h \
+	../NAF/Newmat/newmatrc.h \
+	../NAF/Newmat/newmatrm.h \
+	../NAF/Newmat/precisio.h \
+	../NAF/Newmat/solution.h \
 	../NAF/LuaSpec2/LuaExperiment.h \
 	../NAF/LuaSpec2/LuaObject.h \
 	../NAF/LuaSpec2/LuaPeakList.h \
@@ -372,6 +359,7 @@ HEADERS += ../NAF/Qt3Compat/Qt3Compat.h \
     ../NAF/SpecView3/PlaneGrid.h \
     ../NAF/Spec/AnchorSpace.h \
     ../NAF/Spec/SpinPointSpace.h \
+    ../NAF/Spec/SpinPointSpace2.h \
     ../NAF/Spec/RangeFilterSpace.h \
     ../NAF/SpecView3/ContourParamDlg.h \
     ../NAF/SpecView3/SpinPointList.h \
@@ -541,9 +529,6 @@ SOURCES += ../NAF/Qt3Compat/Qt3Compat.cpp \
 	../NAF/Qt/qttableview.cpp \
 	../NAF/Xml/DomDocument.cpp \
 	../NAF/Xml/XmlHandler.cpp \
-	../Expat/xmlparse.cpp \
-	../Expat/xmlrole.cpp \
-	../Expat/xmltok.cpp \
 	../NAF/Script/Engine.cpp \
 	../NAF/Script/Util.cpp \
 	../NAF/Spec/AtomType.cpp \
@@ -686,59 +671,59 @@ SOURCES += ../NAF/Qt3Compat/Qt3Compat.cpp \
     ./ProposeSpinDlg.cpp \
 	../NAF/SpecView/RotateDlg.cpp \
 	../NAF/SpecView/SpecBatchList.cpp \
-	../Lua/lapi.c \
-	../Lua/lauxlib.c \
-	../Lua/lbaselib.c \
-	../Lua/lcode.c \
-	../Lua/ldblib.c \
-	../Lua/ldebug.c \
-	../Lua/ldo.c \
-	../Lua/ldump.c \
-	../Lua/lfunc.c \
-	../Lua/lgc.c \
-	../Lua/linit.c \
-	../Lua/liolib.c \
-	../Lua/llex.c \
-	../Lua/lmathlib.c \
-	../Lua/lmem.c \
-	../Lua/loadlib.c \
-	../Lua/lobject.c \
-	../Lua/lopcodes.c \
-	../Lua/loslib.c \
-	../Lua/lparser.c \
-	../Lua/lstate.c \
-	../Lua/lstring.c \
-	../Lua/lstrlib.c \
-	../Lua/ltable.c \
-	../Lua/ltablib.c \
-	../Lua/ltm.c \
-	../Lua/lundump.c \
-	../Lua/lvm.c \
-	../Lua/lzio.c \
-	../Newmat/bandmat.cpp \
-	../Newmat/cholesky.cpp \
-	../Newmat/evalue.cpp \
-	../Newmat/fft.cpp \
-	../Newmat/hholder.cpp \
-	../Newmat/jacobi.cpp \
-	../Newmat/myexcept.cpp \
-	../Newmat/newfft.cpp \
-	../Newmat/newmat1.cpp \
-	../Newmat/newmat2.cpp \
-	../Newmat/newmat3.cpp \
-	../Newmat/newmat4.cpp \
-	../Newmat/newmat5.cpp \
-	../Newmat/newmat6.cpp \
-	../Newmat/newmat7.cpp \
-	../Newmat/newmat8.cpp \
-	../Newmat/newmat9.cpp \
-	../Newmat/newmatex.cpp \
-	../Newmat/newmatnl.cpp \
-	../Newmat/newmatrm.cpp \
-	../Newmat/solution.cpp \
-	../Newmat/sort.cpp \
-	../Newmat/submat.cpp \
-	../Newmat/svd.cpp \
+	../NAF/Lua/lapi.c \
+	../NAF/Lua/lauxlib.c \
+	../NAF/Lua/lbaselib.c \
+	../NAF/Lua/lcode.c \
+	../NAF/Lua/ldblib.c \
+	../NAF/Lua/ldebug.c \
+	../NAF/Lua/ldo.c \
+	../NAF/Lua/ldump.c \
+	../NAF/Lua/lfunc.c \
+	../NAF/Lua/lgc.c \
+	../NAF/Lua/linit.c \
+	../NAF/Lua/liolib.c \
+	../NAF/Lua/llex.c \
+	../NAF/Lua/lmathlib.c \
+	../NAF/Lua/lmem.c \
+	../NAF/Lua/loadlib.c \
+	../NAF/Lua/lobject.c \
+	../NAF/Lua/lopcodes.c \
+	../NAF/Lua/loslib.c \
+	../NAF/Lua/lparser.c \
+	../NAF/Lua/lstate.c \
+	../NAF/Lua/lstring.c \
+	../NAF/Lua/lstrlib.c \
+	../NAF/Lua/ltable.c \
+	../NAF/Lua/ltablib.c \
+	../NAF/Lua/ltm.c \
+	../NAF/Lua/lundump.c \
+	../NAF/Lua/lvm.c \
+	../NAF/Lua/lzio.c \
+	../NAF/Newmat/bandmat.cpp \
+	../NAF/Newmat/cholesky.cpp \
+	../NAF/Newmat/evalue.cpp \
+	../NAF/Newmat/fft.cpp \
+	../NAF/Newmat/hholder.cpp \
+	../NAF/Newmat/jacobi.cpp \
+	../NAF/Newmat/myexcept.cpp \
+	../NAF/Newmat/newfft.cpp \
+	../NAF/Newmat/newmat1.cpp \
+	../NAF/Newmat/newmat2.cpp \
+	../NAF/Newmat/newmat3.cpp \
+	../NAF/Newmat/newmat4.cpp \
+	../NAF/Newmat/newmat5.cpp \
+	../NAF/Newmat/newmat6.cpp \
+	../NAF/Newmat/newmat7.cpp \
+	../NAF/Newmat/newmat8.cpp \
+	../NAF/Newmat/newmat9.cpp \
+	../NAF/Newmat/newmatex.cpp \
+	../NAF/Newmat/newmatnl.cpp \
+	../NAF/Newmat/newmatrm.cpp \
+	../NAF/Newmat/solution.cpp \
+	../NAF/Newmat/sort.cpp \
+	../NAF/Newmat/submat.cpp \
+	../NAF/Newmat/svd.cpp \
 	../NAF/LuaSpec2/LuaBuffer.cpp \
 	../NAF/LuaSpec2/LuaExperiment.cpp \
 	../NAF/LuaSpec2/LuaObject.cpp \

@@ -41,7 +41,7 @@ namespace Spec
 	class Project;
 	class Spectrum;
     class PeakListPeer;
-    class SpinPointSpace;
+    class SpinPointSpace2;
     class CommandLine2;
     class StripListGadget2;
     class SpinPointList;
@@ -126,7 +126,7 @@ namespace Spec
         void handlePlaneLinkAttr();
         void handlePlaneSpinYAttr();
         void handlePlaneSpinXAttr();
-        void handleProposeSpin4D();
+        void handleProposePeak4D();
         void handleStripCalibrate();
         void handleAutoHide();
         void handleShowOrthoPlane();
@@ -202,7 +202,7 @@ namespace Spec
         void specChanged( bool fourD );
         void createReport( PlaneGrid* );
     protected:
-		Root::Ref<PointSet> createStripPeaks();
+        Root::Ref<PointSet> createOrthoPeaks();
 		Root::Ref<PointSet> createPlanePeaks();
 		virtual ~FourDScope3();
 		bool askToCloseWindow() const; // Override
@@ -239,10 +239,10 @@ namespace Spec
         QColor d_4dPlanePos, d_4dPlaneNeg;
 
         Root::Ref<Project> d_pro;
-        Root::Ref<SpinPointSpace> d_src2D;
+        Root::Ref<SpinPointSpace2> d_src2D;
         Root::Ref<SpecRotatedSpace> d_rot2D;
         Root::Ref<RangeFilterSpaceND> d_range2D;
-        Root::Ref<SpinPointSpace> d_src4D;
+        Root::Ref<SpinPointSpace2> d_src4D;
         Root::Ref<SpecRotatedSpace> d_rot4D;
         Root::Ref<RangeFilterSpaceND> d_range4D;
         Root::Ref<PeakSubSpaceND> d_peaks2D;

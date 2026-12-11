@@ -57,8 +57,11 @@ namespace Spec
 		typedef Root::Vector<Spin*> Spins;
 		typedef Root::Vector< std::pair<Spin*,float> > SpinRanking;
 		typedef Root::FixVector<Spin*> SpinTuple; // RISK: Referenz indirekt geschtzt.
+        typedef Root::FixPoint< std::pair<Spin*,float> > TupleRanking;
+        typedef Root::Vector<TupleRanking> TupleRankingList;
 
 		static Spin* selectSpin( QWidget*, const SpinRanking&, const char* title );
+        static SpinTuple selectSpinTuple(QWidget*, const TupleRankingList&, Dimension, const char* title);
 		static SpinTuple selectSpinPair( QWidget*, const SpinRanking&, const SpinRanking&, 
 			const char* title );
 		static SpinTuple selectSpinTriple( QWidget*, const SpinRanking&, const SpinRanking&, 

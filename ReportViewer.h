@@ -265,7 +265,9 @@ namespace Spec
 		void handleFrameSize( Action& );
 		void handlePageSize( Action& );
 		void handleEditCopy( Action& );
+#ifndef NAF_NO_PRINTSUPPORT
 		void handleFilePrint(Action& );
+#endif
 		void handleContourParams( Action& );
 		FRIEND_ACTION_HANDLER( ReportViewer );
 		void buildMenues();

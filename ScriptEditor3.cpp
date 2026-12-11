@@ -18,9 +18,7 @@
 #include <QInputDialog> 
 #include <QMessageBox>
 #include <QFileDialog>
-#include <QPrintDialog>
 #include <QFileInfo> 
-#include <QPrinter>
 #include <QDir> 
 #include <QFontDialog>
 #include <QClipboard> 
@@ -101,7 +99,9 @@ void ScriptEditor3::installDefaultPopup()
     pop->addCommand( "Unindent", this, SLOT(handleUnindent()) );
     pop->addCommand( "Set Indentation Level...", this, SLOT(handleSetIndent()) );
 	pop->addSeparator();
+#ifndef NAF_NO_PRINTSUPPORT
     pop->addCommand( "Print...", this, SLOT(handlePrint()) );
+#endif
     pop->addCommand( "Export PDF...", this, SLOT(handleExportPdf()) );
 	pop->addSeparator();
     pop->addCommand( "Set &Font...", this, SLOT(handleSetFont()) );
